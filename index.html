@@ -1,0 +1,1181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>예배온 Studio 데모</title>
+<style>
+:root{--ink:#243249;--muted:#5b677b;--line:#d5dde6;--blue:#454db8;--paper:#f2f4f8;--orange:#b64a17;
+--chrome:#e7edf5;--nav:#edf2f7;--workmat:#f0efeb;--sel:#dfe5fa;--mint:#e6f2ec;--peach:#fdf0e4;--teal:#0e7c6b;--red:#b42318}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:13px;color:var(--ink);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:#fff;border:1px solid #ccd6e6;border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{background:#edf1fa}button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+button.primary:hover{background:#3a41a0}
+input,select,textarea{border:1px solid #d5ddeb;border-radius:5px;padding:7px;background:#fff;min-width:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #6580f0;outline-offset:2px}
+
+/* ===== 상단 바 (실제 Studio: 높이 48, 태블릿 44) ===== */
+.topbar{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--chrome);border-bottom:1px solid var(--line)}
+.brandmark{width:26px;height:26px;border-radius:7px;background:#1d2a5e;color:#fff;display:grid;place-items:center;flex:none}
+.brand-name{font-size:13px;font-weight:650;white-space:nowrap;flex:none}
+#locationTitle{flex:0 1 auto;min-width:0;font-size:13px;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#locationTitle:not(:empty)::before{content:'·';margin:0 7px 0 2px;color:#a3aec0}
+.help-dot{width:26px;min-width:26px;height:26px;min-height:26px;border-radius:50%;border:1px solid #c9d3e1;padding:0;color:var(--muted);background:transparent;font-size:13px;margin-left:2px;flex:none}
+.topbar .spacer{flex:1}
+.global-tools{display:flex;gap:6px;flex:none;padding-right:6px;margin-right:2px;border-right:1px solid var(--line)}
+.studio-tool{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #c9d3e1;border-radius:16px;font-size:12px;font-weight:600;padding:4px 11px;min-height:30px;color:var(--blue)}
+.studio-tool:hover{background:#eef1fd;border-color:#9aa8e6}
+.studio-tool svg{flex:none}
+.segmented{display:flex;gap:1px;flex:none;align-items:center}
+.segmented button{border:0;border-radius:5px;background:transparent;min-width:30px;height:32px;padding:2px;display:inline-flex;align-items:center;justify-content:center;line-height:1;color:#43536c}
+.segmented button:hover{background:#dbe3ef}
+.segmented button:disabled{opacity:.4}
+.segmented #refreshBtn{padding:4px 7px;border-left:1px solid var(--line);margin-left:3px;min-width:36px;border-radius:0;color:#c8402f;font-size:17px}
+.segmented #refreshBtn:hover{background:#fbe9e6}
+.segmented #trashBtn{font-size:15px}
+.save-group{display:flex;align-items:center;gap:5px;flex:none}
+.save-state{font-size:11px;color:var(--muted);white-space:nowrap;padding:4px}
+#serverSave{font-size:12px;padding:6px 10px;min-height:32px}
+.account-btn{background:#fff;border:0;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:600;max-width:92px;overflow:hidden;text-overflow:ellipsis;flex:none}
+.account-btn:hover{background:#eef1fd}
+
+/* ===== 문서 제목 줄 (태블릿 이하: 44px 흰 줄) ===== */
+.docbar{display:none;align-items:center;gap:6px;height:44px;flex:none;padding:0 9px;background:#fff;border-bottom:1px solid var(--line)}
+.docbar strong{font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+
+/* ===== 본문 2단 (왼쪽 280, 태블릿 256) ===== */
+.main{flex:1;display:flex;min-height:0}
+.left{width:280px;flex:none;display:flex;flex-direction:column;background:var(--nav);border-right:1px solid var(--line);min-height:0}
+.playlist-head{display:flex;align-items:center;min-height:44px;padding:4px 8px;border-bottom:1px solid var(--line);flex:none}
+.playlist-head strong{font-size:13px;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots-btn{border:0;background:transparent;font-size:20px;line-height:1;padding:0;width:30px;height:32px;color:var(--muted);flex:none}
+.dots-btn:hover{background:#dbe3ef}
+.search-row{display:flex;gap:2px;align-items:center;min-height:45px;padding:6px 8px;flex:none}
+.search-row input{flex:1;font-size:13px;height:32px;padding:5px 8px}
+.search-row .icon-btn{background:transparent;border:0;font-size:22px;width:30px;min-width:30px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#43536c}
+.search-row .icon-btn:hover{background:#dbe3ef}
+.search-note{padding:0 9px 5px;color:var(--muted);font-size:11px}
+.search-results{flex:none}
+.sr-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto 28px;gap:2px 6px;align-items:center;min-height:40px;padding:4px 5px;background:#fff}
+.sr-row.lyrics{background:var(--mint)}.sr-row.score{background:var(--peach)}
+.sr-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-row .sub{color:var(--muted);font-size:11px}
+.grip{display:flex;align-items:center;justify-content:center;width:24px;height:32px;color:var(--muted);flex:none}
+.grip::before{content:'';width:10px;height:16px;background:radial-gradient(circle,currentColor 1.3px,transparent 1.8px) 0 0/5px 5px}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;flex:none;line-height:1.35}
+.badge.lyrics{background:var(--teal)}.badge.score{background:#c25e10}
+.badge.need{background:var(--red);padding:2px 9px}
+.badge.toscore{background:#fff;color:#c25e10;border:1.5px solid #c25e10;padding:1px 8px}
+.add-btn{border:0;background:transparent;font-size:20px;padding:0;width:28px;height:32px;color:#43536c}
+.add-btn:hover{background:#dbe3ef}
+.archived{display:flex;gap:5px;align-items:center;font-size:11px;padding:5px 9px;color:var(--ink);border-top:1px solid var(--line);flex:none;cursor:pointer}
+.archived input{width:14px;height:14px;margin:0;accent-color:var(--blue)}
+.order-head{display:flex;align-items:center;gap:5px;min-height:29px;padding:4px 10px;flex:none}
+.order-head strong{font-size:13px;font-weight:650}
+.order-head .spacer{flex:1}
+.chip{font-size:11px;border-radius:4px;padding:1px 7px;line-height:1.5}
+.chip.lyrics{background:var(--mint);color:var(--teal)}
+.chip.score{background:var(--peach);color:#c25e10}
+.order-list{flex:1;overflow-y:auto;min-height:0;padding:0 5px 6px;overscroll-behavior:contain}
+.oi{display:flex;align-items:center;gap:5px;min-height:35px;padding:1px 3px;margin:1px 0;border-radius:5px;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.oi.lyrics{background:var(--mint)}.oi.score{background:var(--peach)}
+.oi.selected{background:var(--sel);box-shadow:inset 2px 0 var(--blue)}
+.oi.dragging{opacity:.9;background:#fff;box-shadow:0 6px 18px rgba(36,50,73,.25);position:relative;z-index:5}
+.oi .grip{cursor:grab}
+.oi .num{width:13px;flex:none;text-align:center;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.oi .dot{width:6px;height:6px;min-width:6px;border-radius:50%;background:#3c9861;flex:none}
+.oi .dot.gray{background:#9aa0aa}
+.oi .nm{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oi .sub{color:var(--muted);font-size:11px}
+.oi .oi-dots{width:26px;height:32px;font-size:20px}
+.new-doc{flex:none;padding:10px 12px;color:var(--blue);background:transparent;border:0;text-align:left;font-size:13px}
+.new-doc:hover{background:#dbe3ef}
+
+/* ===== 오른쪽 슬라이드 ===== */
+.right{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--workmat)}
+.slide-head{display:flex;align-items:center;gap:4px;height:44px;min-height:44px;flex:none;background:#fff;border-bottom:1px solid var(--line);padding:0 10px}
+.view-tabs{display:flex;height:100%;gap:1px;flex:none}
+.view-tabs button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 8px;font-size:13px;color:var(--ink)}
+.view-tabs button.active{color:var(--blue);border-bottom-color:var(--blue)}
+.view-select{display:none;background:transparent;border:0;padding:4px;font-size:13px;font-weight:600}
+.slide-head .spacer{flex:1}
+.slide-head .tool{color:#43536c;background:transparent;border:0;padding:4px 6px;font-size:13px}
+.slide-head .tool:disabled{color:#aab4c4;opacity:1}
+.slide-grid{flex:1;overflow-y:auto;padding:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-content:start;background:var(--workmat)}
+.empty-doc{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0;font-size:13px}
+.slide{border:2px solid transparent;border-radius:6px;overflow:hidden;background:#263147;cursor:pointer;min-width:0;container-type:inline-size}
+.slide.sel{border-color:var(--blue);box-shadow:0 0 0 1px #6074e4}
+.slide .canvas{aspect-ratio:16/9;display:grid;place-items:center;padding:10px;text-align:center;color:#fff;font-weight:700;font-size:7cqw;line-height:1.45;white-space:pre-line;position:relative;background:#0b0e14}
+.slide .canvas.first{background:linear-gradient(160deg,#123c2e,#0d2a20 60%,#3a2a12)}
+.slide .canvas.score{background:#fff;color:var(--ink);padding:0;display:block;text-align:left}
+.slide .canvas.score svg{width:100%;height:100%;display:block}
+.slide .cap{font-size:11px;color:#fff;padding:5px 7px;min-height:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-bar{position:relative;display:flex;align-items:center;gap:2px;min-height:36px;padding:0 10px;background:var(--chrome);border-top:1px solid var(--line);flex:none}
+.drawer-bar::before{content:'';position:absolute;left:50%;top:4px;width:40px;height:4px;border-radius:2px;background:#b7c1d4;transform:translateX(-50%)}
+.drawer-bar button{background:transparent;border:0;color:var(--muted);font-size:13px;padding:3px 12px;min-height:32px}
+.drawer-bar button:hover{color:var(--blue)}
+.drawer-bar .spacer{flex:1}
+.drawer-bar .hint{color:var(--muted);font-size:11px;white-space:nowrap}
+.drawer-bar .chev{color:#43536c;font-size:11px;margin-left:6px}
+.drawer-panel{background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.media-tile{width:86px;height:50px;border-radius:6px;border:1px solid var(--line);cursor:pointer;padding:0}
+
+/* ===== 메뉴 (실제 context-menu) ===== */
+.menu{position:fixed;z-index:80;background:#fff;min-width:215px;padding:5px;border:1px solid var(--line);box-shadow:0 8px 25px rgba(19,36,71,.2);border-radius:7px;max-height:80vh;overflow-y:auto}
+.menu .mh{font-size:10px;color:var(--muted);padding:6px 10px 2px;border-top:1px solid var(--line);margin-top:3px}
+.menu .mh:first-child{border-top:0;margin-top:0}
+.menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:4px;font-size:12px;min-height:32px}
+.menu button:hover{background:#edf1fa}
+.menu button:disabled{color:#aab4c4;opacity:1}
+.menu button.danger{color:var(--red);font-weight:600;border-top:1px solid var(--line);margin-top:3px}
+.menu button.danger:hover{background:#fdecea}
+.menu hr{display:none}
+.menu .sc{color:var(--muted)}
+@media (pointer:coarse){.menu button{min-height:40px}}
+
+/* ===== 대화상자 (실제 studio-import-dialog) ===== */
+.scrim{position:fixed;inset:0;background:rgba(23,35,53,.4);z-index:60;display:grid;place-items:center;padding:24px}
+.dialog{background:#fff;border:1px solid var(--line);border-radius:12px;width:min(1060px,calc(100vw - 48px));max-height:calc(100dvh - 48px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 64px rgba(23,35,53,.19)}
+.dialog.songbook{width:min(1000px,94vw)}
+.dialog>header{display:flex;align-items:center;gap:12px;min-height:48px;padding:7px 16px;background:var(--chrome);border-bottom:1px solid var(--line);flex:none}
+.dialog>header strong{font-size:15px;font-weight:650;margin-right:auto;min-width:0}
+.dialog .x{flex:0 0 32px;width:32px;height:32px;min-height:32px;padding:0;border-color:transparent;background:transparent;font-size:22px;line-height:1;color:var(--ink);display:grid;place-items:center}
+.dialog .x:hover{background:#dbe3ef}
+.dialog .icon-btn{width:32px;min-height:32px;padding:0;background:transparent;border-color:transparent;font-size:20px;line-height:1}
+.import-start{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#f7f9fc;flex:none}
+.import-start button{min-height:32px}
+.file-chip{display:inline-flex;align-items:center;gap:8px;background:#e8eefc;border:1px solid #c3cff2;color:#2c3f8f;border-radius:8px;padding:6px 12px;font-weight:600;min-height:32px}
+.file-chip small{color:var(--muted);font-weight:400}
+.steps-nav{display:flex;align-items:center;gap:4px;padding:6px 16px;background:var(--chrome);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.steps-nav button{border-color:transparent;background:transparent;padding:5px 12px;min-height:30px}
+.steps-nav button[aria-selected="true"]{border-color:#ccd6e6;background:#fff;color:var(--blue);font-weight:600;box-shadow:0 1px 2px rgba(23,35,53,.04)}
+.steps-nav button.done{color:var(--teal)}
+.dialog-main{flex:1;overflow-y:auto;min-height:0;overscroll-behavior:contain}
+.bulletin-cols{display:grid;grid-template-columns:1fr 1.15fr;min-height:100%}
+.source-pane{border-right:1px solid var(--line);padding:14px 16px;background:#fbfcfe}
+.source-pane h4,.work-pane h4{margin:2px 0 10px;font-size:12px;color:var(--muted);font-weight:600}
+.work-pane{padding:14px 16px}
+.src-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.src-table th,.src-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.src-table th{background:var(--nav)}
+.src-table .hl{background:#ffe3c2;border-radius:3px;padding:0 2px}
+.src-note{color:var(--muted);font-size:11.5px;margin-top:8px}
+.svc-tabs{display:flex;gap:4px;margin-bottom:12px}
+.svc-tabs button{border-color:transparent;background:transparent;padding:5px 12px;min-height:30px}
+.svc-tabs button[aria-selected="true"]{border-color:#ccd6e6;background:#fff;color:var(--blue);font-weight:600}
+.target-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.target-row select{min-height:32px}
+.group{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}
+.group .gh{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.group .gh strong{font-size:13.5px}.group .gh small{color:var(--muted);font-size:11.5px}
+.slot{display:grid;grid-template-columns:110px 1fr auto;gap:9px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer}
+.slot:hover{background:#f2f5fb}.slot.active{background:#e8eefc}
+.slot label{color:#43536c;font-weight:600}
+.slot input{width:100%;min-height:32px;padding:5px 8px}
+.slot .meta{grid-column:2;color:var(--muted);font-size:11.5px}
+.slot .meta .ok{color:var(--teal);font-weight:600}
+.slot .acts{display:flex;gap:5px}
+.slot .acts button{padding:4px 9px;min-height:30px;font-size:12px}
+.cands{grid-column:1/-1;border:1px solid #c3cff2;border-radius:8px;overflow:hidden;background:#fff}
+.cands button{display:flex;width:100%;gap:9px;align-items:center;text-align:left;border:0;border-top:1px solid #e6ebf3;border-radius:0;padding:8px 12px;background:#fff;min-height:38px}
+.cands button:first-child{border-top:0}
+.cands button.picked{background:var(--mint)}
+.cands .tag{color:var(--muted);font-size:11px;margin-left:auto}
+.add-song{color:var(--blue);border-style:dashed;width:100%;min-height:34px;font-size:12.5px}
+.mini-slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.mini-slide{background:#0b0e14;color:#fff;border-radius:6px;aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:8px;font-size:12px;font-weight:600;white-space:pre-line}
+.review-list{list-style:none;margin:0;padding:0}
+.review-list li{padding:8px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.review-list .add{color:var(--teal);font-weight:700}.review-list .del{color:var(--red);font-weight:700}
+.dialog>footer{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);background:var(--chrome);flex:none;flex-wrap:wrap}
+.dialog>footer .msg{flex:1;color:var(--muted);font-size:11.5px;min-width:180px;line-height:1.5}
+.dialog>footer button{min-height:34px}
+.dialog>footer .primary{min-height:36px;padding:6px 16px}
+.purpose{display:flex;gap:4px;padding:10px 16px 0;flex:none}
+.purpose button{border-color:transparent;background:transparent;padding:5px 14px;min-height:32px;font-weight:600}
+.purpose button[aria-pressed="true"]{border-color:#ccd6e6;background:#fff;color:var(--blue);box-shadow:0 1px 2px rgba(23,35,53,.04)}
+.ppt-help{color:var(--muted);padding:10px 16px 0;margin:0;line-height:1.55;font-size:12.5px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 16px;padding:10px 12px}
+legend{color:var(--muted);font-size:12px;font-weight:600;padding:0 5px}
+.controls{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.controls label{display:flex;gap:8px;align-items:center}
+.controls input,.controls select{min-height:34px;padding:5px 8px}
+.radios{display:flex;gap:16px;flex-wrap:wrap}
+.radios label{display:flex;gap:6px;align-items:center;min-height:34px}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;margin:0;accent-color:var(--blue);flex:none}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;padding:4px 16px 16px}
+.thumb{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.thumb .canvas{aspect-ratio:16/9;background:#fff}
+.thumb .canvas svg{width:100%;height:100%;display:block}
+.thumb .cap{font-size:11.5px;color:#43536c;padding:5px 9px;border-top:1px solid var(--line)}
+.songbook-table{width:100%;border-collapse:collapse;font-size:13px}
+.songbook-table th,.songbook-table td{border-bottom:1px solid #e6ebf3;padding:10px 12px;text-align:left;vertical-align:top}
+.songbook-table th{color:var(--muted);font-size:12px;background:#f7f9fc;position:sticky;top:0;padding:8px 12px}
+.songbook-table td:first-child,.songbook-table th:first-child{width:70px;padding-left:20px}
+.songbook-table .key{color:var(--muted);font-size:11px;margin-left:6px}
+.songbook-table .alias{color:var(--muted);font-size:12px}
+.filter-chips{display:flex;gap:2px;background:var(--nav);border-radius:8px;padding:3px}
+.filter-chips button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:12.5px;padding:5px 12px;min-height:30px}
+.filter-chips button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(36,50,73,.16)}
+
+/* ===== 튜토리얼 (연수용 오버레이) ===== */
+.tut-card{position:fixed;right:14px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:120;width:min(380px,calc(100vw - 28px));background:#16213d;color:#eef2fb;border-radius:12px;box-shadow:0 18px 50px rgba(10,16,34,.5);padding:14px 16px}
+.tut-card .part{color:#9db4f0;font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.tut-card h3{margin:4px 0 6px;font-size:16px}
+.tut-card p{margin:0 0 12px;line-height:1.6;color:#c9d5ee;font-size:13px}
+.tut-card .row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tut-card button{background:#24335c;border-color:#35497e;color:#eef2fb;padding:6px 12px;min-height:32px}
+.tut-card button:hover{background:#2c3f6e}
+.tut-card button.primary{background:#4a5fe0;border-color:#4a5fe0}
+.tut-card .count{color:#9db4f0;font-size:12px;margin-right:auto}
+.tut-steps{max-height:46vh;overflow-y:auto;margin:0 0 12px;padding:0;list-style:none}
+.tut-steps li button{width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:7px 10px;color:#c9d5ee}
+.tut-steps li button.cur{background:#24335c;color:#fff;font-weight:700}
+.tut-steps .ph{color:#9db4f0;font-size:11px;font-weight:700;padding:10px 10px 3px}
+.tut-bar{position:fixed;right:14px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:120;display:flex;gap:7px}
+.tut-bar button{background:#16213d;color:#eef2fb;border-color:#35497e;border-radius:999px;padding:8px 15px;font-weight:600}
+.tut-target{outline:3px solid #f5a623!important;outline-offset:2px;animation:tutPulse 1.15s ease-in-out infinite;position:relative;z-index:70}
+@keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,166,35,.55)}50%{box-shadow:0 0 0 9px rgba(245,166,35,0)}}
+@media (prefers-reduced-motion:reduce){.tut-target{animation:none}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:130;background:#16213d;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 12px 34px rgba(10,16,34,.45);max-width:min(92vw,560px);text-align:center;line-height:1.5;font-size:13px}
+
+/* ===== 태블릿 (실제 사이트 1100 이하) ===== */
+@media (max-width:1100px){
+  .topbar{height:44px}
+  .docbar{display:flex}
+  #locationTitle{display:none}
+  .left{width:256px}
+  .slide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view-tabs{display:none}
+  .view-select{display:block}
+  .bulletin-cols{grid-template-columns:1fr}
+  .source-pane{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:700px){
+  .topbar{gap:4px;padding:0 6px}
+  .brand-name{display:none}
+  .global-tools{gap:3px;padding-right:4px;margin-right:0}
+  .global-tools button span{display:none}
+  .global-tools button{padding:4px 8px}
+  .segmented button{min-width:27px;width:27px}
+  .segmented #refreshBtn{min-width:30px;width:30px}
+  .account-btn{max-width:58px;padding:5px;font-size:11px}
+  .save-state{max-width:52px;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:680px){
+  body{overflow:auto}
+  .main{flex-direction:column;overflow:visible}
+  .left{width:100%;border-right:0}
+  .order-list{overflow:visible}
+  .right{min-height:420px}
+  .slide-grid{overflow:visible}
+  .slot{grid-template-columns:88px 1fr auto}
+  .tut-card{left:14px;width:auto;max-height:52dvh;overflow-y:auto}
+  .main{padding-bottom:340px}
+  .slide-head .tool{display:none}
+  .scrim{padding:10px}
+  .dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 20px)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="5" y="4" width="14" height="16" rx="2" fill="#fff" stroke="none"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4.5" stroke="#1d2a5e"/></svg></span>
+  <strong class="brand-name">예배온 Studio</strong>
+  <button class="help-dot" id="helpBtn" title="연수 튜토리얼" aria-label="연수 튜토리얼">?</button>
+  <span id="locationTitle"></span>
+  <span class="spacer"></span>
+  <nav class="global-tools" aria-label="준비 도구">
+  <button class="studio-tool" id="bulletinOpen" data-tut="bulletinOpen">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7M9 16h7"/></svg><span>주보로 준비</span>
+  </button>
+  <button class="studio-tool" id="pptOpen" data-tut="pptOpen">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="m10 8 4 2-4 2z"/></svg><span>PPT·PDF 가져오기</span>
+  </button>
+  <button class="studio-tool" id="lyricsOpen">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>가사찬양 추가</span>
+  </button>
+  </nav>
+  <div class="segmented">
+  <button id="undoBtn" title="실행취소 Ctrl+Z" aria-label="실행취소"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 4 3.5 8.5 8 13M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="redoBtn" title="다시실행 Ctrl+Y" aria-label="다시실행"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12 4l4.5 4.5L12 13M16 8.5H8.5a4.5 4.5 0 0 0 0 9H11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="refreshBtn" title="새로고침" aria-label="새로고침">⟳</button>
+  <button id="trashBtn" title="휴지통" aria-label="휴지통"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+  </div>
+  <span id="saveSlotTop"></span>
+</header>
+
+<div class="docbar">
+  <strong id="docTitle">문서를 선택하세요</strong>
+  <span id="saveSlotDoc"></span>
+</div>
+<div id="saveGroup" class="save-group" hidden>
+  <span class="save-state" id="saveState">✓ 저장됨</span>
+  <button class="primary" id="serverSave" data-tut="serverSave" disabled>서버 저장</button>
+  <button class="account-btn" id="accountBtn">지은 ▾</button>
+</div>
+
+<div class="main">
+  <section class="left" aria-label="문서와 순서">
+    <div class="playlist-head">
+      <strong>1부 예배(품성) ▾</strong>
+      <button class="dots-btn" id="playlistDots" aria-label="재생목록 메뉴">···</button>
+    </div>
+    <div class="search-row">
+      <input id="searchInput" type="search" placeholder="이름·본문 검색" aria-label="문서 이름·본문 검색">
+      <button class="icon-btn" id="searchBtn" aria-label="검색"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+      <button class="icon-btn" id="searchClear" aria-label="검색 지우기">✕</button>
+    </div>
+    <div id="searchArea"></div>
+    <label class="archived"><input type="checkbox" id="archivedChk"> 오래된 옛날자료 포함</label>
+    <div class="order-head">
+      <strong id="orderCount">순서 13</strong><span class="spacer"></span>
+      <span class="chip lyrics">가사</span><span class="chip score">악보</span>
+    </div>
+    <div class="order-list" id="orderList"></div>
+    <button class="new-doc" id="newDocBtn">+ 새 문서</button>
+  </section>
+
+  <section class="right" aria-label="슬라이드">
+    <div class="slide-head">
+      <nav class="view-tabs" aria-label="보기"><button class="active">슬라이드</button><button data-viewtoast="리플로우">리플로우</button><button data-viewtoast="편집기">편집기</button></nav>
+      <button class="view-select">슬라이드 ▾</button>
+      <span class="spacer"></span>
+      <button class="tool" id="imageAddBtn" disabled>이미지 추가</button>
+      <button class="tool" id="templateBtn" disabled>템플릿</button>
+      <button class="tool" aria-label="글상자" disabled style="font-size:17px">T</button>
+      <button class="tool" aria-label="슬라이드 추가" disabled style="font-size:20px">＋</button>
+    </div>
+    <div class="slide-grid" id="slideGrid"></div>
+    <div class="drawer-panel" id="drawerPanel" hidden></div>
+    <div class="drawer-bar">
+      <button id="bibleBtn">성경</button>
+      <button id="mediaBtn">미디어</button>
+      <span class="spacer"></span>
+      <span class="hint">눌러서 열기 · 끌어올리기</span>
+      <span class="chev" aria-hidden="true">▲</span><span class="chev" aria-hidden="true" style="color:#aab4c4">▼</span>
+    </div>
+  </section>
+</div>
+
+<div id="overlayRoot"></div>
+<div id="menuRoot"></div>
+<div id="tutRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+/* ---------- 연습 데이터 ---------- */
+let seq=0;
+function doc(name,kind,slides,extra){return Object.assign({id:"d"+(++seq),name,kind,slides},extra||{});}
+function lyricSlides(title,lines){return [title].concat(lines);}
+function scoreSlides(title,n){const a=[];for(let i=0;i<n;i++)a.push({score:title,page:i+1});return a;}
+
+const LIBRARY=[
+ doc("영광 임하소서","lyrics",lyricSlides("영광 임하소서",["영광 임하소서\n우리 가운데","선하신 주 예수\n영광 임하소서"])),
+ doc("영광 임하소서 솔로몬 때처럼(선하신 주 예수)","score",scoreSlides("영광 임하소서",3)),
+ doc("이 땅 위에 오신","lyrics",lyricSlides("이 땅 위에 오신",["이 땅 위에 오신\n하나님의 아들","우리 위해 오신\n예수 그리스도"])),
+ doc("이 땅 위에 오신 하나님 아들","score",scoreSlides("이 땅 위에 오신",3)),
+ doc("거룩하신 성령이여","lyrics",lyricSlides("거룩하신 성령이여",["거룩하신 성령이여\n우리 가운데 오소서"])),
+ doc("거룩하신 성령이여-1","score",scoreSlides("거룩하신 성령이여",2)),
+ doc("나의 맘 속에 온전히","lyrics",lyricSlides("나의 맘 속에 온전히",["나의 맘 속에 온전히\n주님만 모시리"])),
+ doc("나의 맘속에 온전히","score",scoreSlides("나의 맘 속에 온전히",2)),
+ doc("내 안에 사는 이","lyrics",lyricSlides("내 안에 사는 이",["내 안에 사는 이\n예수 그리스도니"])),
+ doc("내 안에 사는 이(내 안에 살아계신 그리스도)","score",scoreSlides("내 안에 사는 이",2)),
+ doc("먼저 그 나라와 의를 구하라","lyrics",lyricSlides("먼저 그 나라와 의를 구하라",["먼저 그 나라와 의를 구하라\n그리하면 이 모든 것을"])),
+ doc("먼저 그 나라와 의를 구하라 악보","score",scoreSlides("먼저 그 나라와 의를 구하라",2)),
+];
+const byName=n=>LIBRARY.find(d=>d.name===n);
+
+function initialOrder(){
+ seq=100;
+ const items=[
+  doc("첫화면","doc",[{first:"한우리교회\n주일예배"}]),
+  doc("사도신경(구)","doc",lyricSlides("사도신경",["전능하사 천지를 만드신\n하나님 아버지를 내가 믿사오며","그 외아들 우리 주\n예수 그리스도를 믿사오니"])),
+  doc("주 임재 안에서","lyrics",lyricSlides("주 임재 안에서",["주 임재 안에서\n내 영혼 잠잠해","주 임재 안에서\n내 영혼 노래해"]),{sub:"영 249",pairName:"주 임재 안에서 악보"}),
+  doc("주님 큰 영광 받으소서","lyrics",lyricSlides("주님 큰 영광 받으소서",["주님 큰 영광 받으소서\n홀로 영광 받으소서"]),{sub:"영 …",pairName:"주님 큰 영광 받으소서 악보"}),
+  doc("1부기도","doc",lyricSlides("대표기도",["1부 대표기도"])),
+  doc("하나님의 사랑이 당신의 삶 가운데","lyrics",["하나님의 사랑이\n당신의 삶 가운데","가득하기를\n축복합니다","하나님의 은혜가\n우리 가운데","가득하길\n기도합니다","가득하기를\n축복합니다","가득하길\n기도합니다",""],{needScore:true}),
+  doc("광고","doc",lyricSlides("광고",["교회 소식"])),
+  doc("주일예배말씀","doc",lyricSlides("주일예배말씀",["설교 제목","설교 본문"])),
+  doc("주일예배말씀 목사님 ppt","doc",lyricSlides("주일예배말씀",["목사님 ppt"])),
+  doc("내가 주인 삼은","lyrics",lyricSlides("내가 주인 삼은",["내가 주인 삼은\n모든 것 내려놓고"]),{sub:"영 170",pairName:"내가 주인 삼은 악보"}),
+  doc("사랑합니다. 나의 예수님","lyrics",lyricSlides("사랑합니다. 나의 예수님",["사랑합니다 나의 예수님\n사랑합니다 아주 많이요"]),{pairName:"사랑합니다. 나의 예수님 악보"}),
+  doc("2026엔딩","doc",lyricSlides("2026엔딩",[""])),
+  doc("야곱의 축복","lyrics",lyricSlides("야곱의 축복",["너는 담장 너머로 뻗은\n나무 가지에 푸른 열매처럼"]),{sub:"영 9",pairName:"야곱의 축복(너는 담장 너머로 뻗은)"}),
+ ];
+ items.forEach(it=>{ if(it.pairName && !byName(it.pairName)) LIBRARY.push(doc(it.pairName,"score",scoreSlides(it.name,3))); });
+ return items;
+}
+
+let order=initialOrder();
+/* 초기화 때 문서 목록까지 원래 상태로 되돌리기 위한 초기 스냅샷 */
+const INITIAL_LIBRARY=JSON.stringify(LIBRARY);
+let selectedId=order[5].id;
+let dirty=0, clipboard=null, undoStack=[], redoStack=[];
+let scoreImported=false;
+
+const selected=()=>order.find(o=>o.id===selectedId);
+function snapshot(){undoStack.push(JSON.stringify({order,selectedId,dirty,scoreImported}));if(undoStack.length>40)undoStack.shift();redoStack=[];}
+function restore(json){const s=JSON.parse(json);order=s.order;selectedId=s.selectedId;dirty=s.dirty;scoreImported=s.scoreImported;render();}
+function markDirty(n){dirty+=(n||1);renderSave();}
+function renderSave(){
+ $("saveState").textContent=dirty?("순서 "+dirty+" 수정"):"✓ 저장됨";
+ $("serverSave").disabled=!dirty;
+ $("undoBtn").disabled=!undoStack.length;
+ $("redoBtn").disabled=!redoStack.length;
+}
+
+/* ---------- 악보 슬라이드 그림 ---------- */
+function scoreSVG(title,page){
+ let lines="",notes="";
+ const seed=title.length*7+page*13;
+ for(let sys=0;sys<3;sys++){
+   const y0=52+sys*58;
+   for(let l=0;l<5;l++)lines+='<line x1="26" y1="'+(y0+l*7)+'" x2="294" y2="'+(y0+l*7)+'" stroke="#8a94a6" stroke-width="1"/>';
+   for(let n=0;n<11;n++){
+     const x=44+n*23, y=y0+((seed+n*5+sys*3)%5)*7-3;
+     notes+='<ellipse cx="'+x+'" cy="'+y+'" rx="4.6" ry="3.4" fill="#243249" transform="rotate(-18 '+x+' '+y+')"/><line x1="'+(x+4.2)+'" y1="'+y+'" x2="'+(x+4.2)+'" y2="'+(y-24)+'" stroke="#243249" stroke-width="1.4"/>';
+   }
+ }
+ return '<svg viewBox="0 0 320 220" role="img" aria-label="'+esc(title)+' 악보 '+page+'장">'
+  +'<rect width="320" height="220" fill="#ffffff"/>'
+  +'<text x="26" y="30" font-size="15" font-weight="700" fill="#243249">'+esc(title)+(page>1?" ("+page+")":"")+'</text>'
+  +'<text x="294" y="30" font-size="11" fill="#7a879c" text-anchor="end">악보</text>'
+  +lines+notes+'</svg>';
+}
+
+/* ---------- 순서·슬라이드 그리기 ---------- */
+function badgeHTML(it){
+ if(it.kind==="score")return '<span class="badge toscore">악보로</span>';
+ if(it.needScore && !it.pairName && !it.exception)return '<span class="badge need">악보 필요</span>';
+ return "";
+}
+function renderOrder(){
+ $("orderCount").textContent="순서 "+order.length;
+ $("orderList").innerHTML=order.map((it,i)=>
+  '<div class="oi '+it.kind+(it.id===selectedId?" selected":"")+'" data-id="'+it.id+'" role="button" tabindex="0" aria-label="'+esc(it.name)+'">'
+  +'<span class="grip" title="길게 눌러 끌어 순서 바꾸기"></span>'
+  +'<span class="num">'+(i+1)+'</span>'
+  +'<span class="dot'+(it.kind==="score"?" gray":"")+'"></span>'
+  +'<span class="nm">'+esc(it.name)+(it.sub?' <span class="sub">'+esc(it.sub)+'</span>':"")+'</span>'
+  +badgeHTML(it)
+  +'<button class="dots-btn oi-dots" data-dots="'+it.id+'" '+(it.name.indexOf("하나님의 사랑이")===0?'data-tut="loveDots"':"")+' aria-label="'+esc(it.name)+' 메뉴">···</button>'
+  +'</div>').join("");
+ document.querySelectorAll(".oi").forEach(el=>{
+   el.addEventListener("click",e=>{
+     if(e.target.closest(".oi-dots"))return;
+     selectedId=el.dataset.id;render();
+   });
+   attachDrag(el);
+ });
+ document.querySelectorAll(".oi-dots").forEach(b=>b.addEventListener("click",e=>{
+   e.stopPropagation();selectedId=b.dataset.dots;
+   const rect=b.getBoundingClientRect();render();
+   openItemMenu({getBoundingClientRect:()=>rect},selected());
+ }));
+}
+function renderSlides(){
+ const it=selected();
+ $("docTitle").textContent=it?it.name:"문서를 선택하세요";
+ $("locationTitle").textContent=it?it.name:"";
+ if(!it){$("slideGrid").innerHTML='<div class="empty-doc">왼쪽에서 곡이나 말씀을 선택하세요.</div>';return;}
+ $("slideGrid").innerHTML=it.slides.map((s,i)=>{
+   let inner,cls="";
+   if(typeof s==="object"&&s.score){inner=scoreSVG(s.score,s.page);cls=" score";}
+   else if(typeof s==="object"&&s.first){inner=esc(s.first);cls=" first";}
+   else inner=esc(s);
+   const cap=(i===0&&it.name.indexOf("하나님의 사랑이")===0&&it.kind==="lyrics")?"1. TalkMedia_w6G97EWTxCZj.jpg":(i+1)+".";
+   return '<div class="slide'+(i===0?" sel":"")+'" data-slide="'+i+'"><div class="canvas'+cls+'">'+inner+'</div><div class="cap">'+esc(cap)+'</div></div>';
+ }).join("");
+ document.querySelectorAll(".slide").forEach(el=>el.addEventListener("click",()=>{
+   document.querySelectorAll(".slide").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
+ }));
+}
+function render(){renderOrder();renderSlides();renderSave();applyTutHighlight();}
+
+/* 길게 눌러 드래그로 순서 바꾸기 (실제 Studio 방식) */
+function attachDrag(el){
+ let timer=null,startY=0,dragging=false,fromIdx=0,rowH=44;
+ el.addEventListener("pointerdown",e=>{
+   if(e.target.closest(".oi-dots"))return;
+   startY=e.clientY;dragging=false;
+   timer=setTimeout(()=>{
+     dragging=true;fromIdx=order.findIndex(o=>o.id===el.dataset.id);
+     rowH=el.offsetHeight;el.classList.add("dragging");
+     if(navigator.vibrate)navigator.vibrate(15);
+   },380);
+ });
+ el.addEventListener("pointermove",e=>{
+   if(Math.abs(e.clientY-startY)>8&&!dragging)clearTimeout(timer);
+   if(!dragging)return;
+   e.preventDefault();
+   const dy=e.clientY-startY;
+   el.style.transform="translateY("+dy+"px)";
+   const to=Math.max(0,Math.min(order.length-1,fromIdx+Math.round(dy/rowH)));
+   el.dataset.to=to;
+ });
+ const end=()=>{
+   clearTimeout(timer);
+   if(!dragging)return;
+   dragging=false;el.classList.remove("dragging");el.style.transform="";
+   const to=Number(el.dataset.to||fromIdx);
+   if(to!==fromIdx){snapshot();const[m]=order.splice(fromIdx,1);order.splice(to,0,m);markDirty();toast("순서 변경 · "+m.name+" → "+(to+1)+"번");}
+   render();
+ };
+ el.addEventListener("pointerup",end);
+ el.addEventListener("pointercancel",end);
+}
+
+/* ---------- 토스트 ---------- */
+let toastTimer=null;
+function toast(msg){
+ $("toastRoot").innerHTML='<div class="toast" role="status">'+esc(msg)+'</div>';
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toastRoot").innerHTML="",3400);
+}
+
+/* ---------- 메뉴 ---------- */
+function closeMenu(){$("menuRoot").innerHTML="";}
+document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-dots]")&&!e.target.closest("#accountBtn")&&!e.target.closest("#playlistDots"))closeMenu();});
+function showMenu(anchor,html){
+ closeMenu();
+ const m=document.createElement("div");m.className="menu";m.innerHTML=html;$("menuRoot").append(m);
+ const r=anchor.getBoundingClientRect();
+ m.style.left=Math.min(r.right+4,innerWidth-m.offsetWidth-10)+"px";
+ m.style.top=Math.max(8,Math.min(r.top,innerHeight-m.offsetHeight-10))+"px";
+ return m;
+}
+function openItemMenu(anchor,it){
+ const idx=order.indexOf(it);
+ const canScore=it.kind==="lyrics"&&!!it.pairName;
+ const canLyrics=it.kind==="score"&&!!it.lyricsName;
+ const m=showMenu(anchor,
+  '<div class="mh">순서</div>'
+  +'<button data-act="up" '+(idx===0?"disabled":"")+'>위로 이동</button>'
+  +'<button data-act="down" '+(idx===order.length-1?"disabled":"")+'>아래로 이동</button>'
+  +'<button disabled>선택 문서로 교체</button>'
+  +'<button data-act="toScore" data-tut="toScore" '+(canScore?"":"disabled")+'>악보로 바꾸기</button>'
+  +'<button data-act="toLyrics" data-tut="toLyrics" '+(canLyrics?"":"disabled")+'>가사로 바꾸기</button>'
+  +'<button data-act="pair">짝 고르기…</button>'
+  +'<button data-act="exception">예외 처리</button>'
+  +'<button data-act="copy">복사 <span class="sc">Ctrl+C</span></button>'
+  +'<button data-act="paste" '+(clipboard?"":"disabled")+'>붙여넣기 <span class="sc">Ctrl+V</span></button>'
+  +'<button data-act="remove">순서에서 빼기 <span class="sc">Delete</span></button>'
+  +'<button data-act="undo" '+(undoStack.length?"":"disabled")+'>실행취소 <span class="sc">Ctrl+Z</span></button>'
+  +'<hr><div class="mh">문서</div>'
+  +'<button data-act="open">문서 열기 <span class="sc">Enter</span></button>'
+  +'<button data-act="rename">이름 바꾸기</button>'
+  +'<button data-act="dup">문서 복제</button>'
+  +'<button data-act="history">문서 저장 이력</button>'
+  +'<button data-act="policy">검색·이력 설정</button>'
+  +'<button data-act="info">문서 정보·보기</button>'
+  +'<button data-act="trash" class="danger">문서를 휴지통으로 (서버 문서 삭제)</button>');
+ m.addEventListener("click",e=>{
+   const b=e.target.closest("button[data-act]");if(!b||b.disabled)return;
+   const act=b.dataset.act;closeMenu();
+   if(act==="up"||act==="down"){snapshot();const j=act==="up"?idx-1:idx+1;[order[idx],order[j]]=[order[j],order[idx]];markDirty();render();}
+   else if(act==="toScore")switchKind(it,"score");
+   else if(act==="toLyrics")switchKind(it,"lyrics");
+   else if(act==="pair")openPairPicker(it);
+   else if(act==="exception"){snapshot();it.exception=!it.exception;markDirty();render();toast(it.exception?"예외 처리 · 악보 필요 표시 해제":"예외 처리 해제");}
+   else if(act==="copy"){clipboard=JSON.parse(JSON.stringify(it));toast("복사 · "+it.name);}
+   else if(act==="paste"&&clipboard){snapshot();const c=JSON.parse(JSON.stringify(clipboard));c.id="d"+(++seq);order.splice(idx+1,0,c);selectedId=c.id;markDirty();render();}
+   else if(act==="remove"){snapshot();order.splice(idx,1);selectedId=(order[idx]||order[idx-1]||{}).id;markDirty();render();toast("순서에서 빼기 · "+it.name);}
+   else if(act==="undo")doUndo();
+   else if(act==="open"){selectedId=it.id;render();}
+   else if(act==="rename")openRename(it);
+   else if(act==="dup"){LIBRARY.push(doc(it.name+" 복사본",it.kind,JSON.parse(JSON.stringify(it.slides))));toast("문서 복제 · "+it.name+" 복사본 (이름·본문 검색에서 확인)");}
+   else if(act==="history")toast("문서 저장 이력 · 데모에서는 이력 없음");
+   else if(act==="policy")toast("검색·이력 설정 · 찬양용 / 예배순서용");
+   else if(act==="info")toast("문서 정보 · "+it.name+" · 슬라이드 "+it.slides.length+"장");
+   else if(act==="trash"){snapshot();order.splice(idx,1);selectedId=(order[idx]||order[idx-1]||{}).id;markDirty();render();toast("휴지통으로 이동 · "+it.name);}
+ });
+ applyTutHighlight();
+}
+function switchKind(it,to){
+ snapshot();
+ if(to==="score"){
+   const pair=byName(it.pairName);
+   it.lyricsName=it.name;it.lyricsSlides=it.slides;
+   it.name=it.pairName;it.slides=pair?pair.slides:scoreSlides(it.name,3);
+   it.kind="score";it.needScore=false;
+   toast("악보로 바꾸기 · "+it.name);
+ }else{
+   it.name=it.lyricsName||it.name;it.slides=it.lyricsSlides||it.slides;
+   it.kind="lyrics";
+   toast("가사로 바꾸기 · "+it.name);
+ }
+ markDirty();render();
+}
+function openPairPicker(it){
+ const scores=LIBRARY.filter(d=>d.kind==="score");
+ openDialog(
+  '<header><strong>짝 고르기</strong><button class="x" data-close aria-label="닫기">×</button></header>'
+  +'<div class="dialog-main"><p class="ppt-help">'+esc(it.name)+' 가사찬양과 짝이 될 악보찬양 고르기</p>'
+  +'<div style="padding:14px 18px">'+scores.map(s=>'<button class="add-song" style="margin-bottom:8px;text-align:left" data-pair="'+esc(s.name)+'">'+esc(s.name)+'</button>').join("")+'</div></div>');
+ document.querySelectorAll("[data-pair]").forEach(b=>b.addEventListener("click",()=>{
+   snapshot();it.pairName=b.dataset.pair;it.needScore=false;markDirty();closeDialog();render();
+   toast("짝 연결 · "+it.name+" ↔ "+b.dataset.pair);
+ }));
+}
+function openRename(it){
+ openDialog('<header><strong>이름 바꾸기</strong><button class="x" data-close aria-label="닫기">×</button></header>'
+  +'<div class="dialog-main" style="padding:18px"><label>새 이름 <input id="renameInput" value="'+esc(it.name)+'" style="width:min(420px,100%)"></label></div>'
+  +'<footer><span class="msg"></span><button data-close>취소</button><button class="primary" id="renameOk">바꾸기</button></footer>');
+ $("renameOk").addEventListener("click",()=>{snapshot();it.name=$("renameInput").value.trim()||it.name;markDirty();closeDialog();render();});
+}
+
+/* ---------- 검색 ---------- */
+function renderSearch(){
+ const q=$("searchInput").value.trim();
+ const area=$("searchArea");
+ if(!q){area.innerHTML="";return;}
+ const all=LIBRARY.concat(order.filter(o=>!LIBRARY.some(l=>l.name===o.name)));
+ const hits=all.filter(d=>d.name.replace(/\s/g,"").includes(q.replace(/\s/g,"")));
+ let html='<div class="search-results">';
+ if(!hits.length)html+='<div class="search-note">검색 결과 없음</div>';
+ html+=hits.map(d=>{
+   const badge=d.kind==="lyrics"?'<span class="badge lyrics">가사</span>':d.kind==="score"?'<span class="badge score">악보</span>':"";
+   return '<div class="sr-row '+d.kind+'"><span class="grip"></span><span class="nm">'+esc(d.name)+'</span>'+badge
+    +'<button class="add-btn" data-add="'+esc(d.name)+'" aria-label="'+esc(d.name)+' 순서에 넣기">＋</button></div>';
+ }).join("");
+ if(q.replace(/\s/g,"")==="이땅위에오신"){
+   html+='<div class="sr-row"><span class="grip"></span><span class="nm">이 땅 위… <span class="sub">원본 미업로드 · 편집 불가</span></span><button class="add-btn" disabled>＋</button></div>'
+        +'<div class="sr-row lyrics"><span class="grip"></span><span class="nm">주 사랑 놀라운… <span class="sub">본문 일치</span></span><span class="badge lyrics">가사</span><button class="add-btn" data-add="주 사랑 놀라운" aria-label="주 사랑 놀라운 순서에 넣기">＋</button></div>';
+ }
+ html+='</div>';
+ area.innerHTML=html;
+ area.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{
+   snapshot();
+   const src=byName(b.dataset.add)||doc(b.dataset.add,"lyrics",lyricSlides(b.dataset.add,[""]));
+   const item=doc(src.name,src.kind,JSON.parse(JSON.stringify(src.slides)));
+   if(src.kind==="lyrics"){const p=LIBRARY.find(d=>d.kind==="score"&&d.name.startsWith(src.name));if(p)item.pairName=p.name;else item.needScore=true;}
+   if(src.kind==="score"){const p=LIBRARY.find(d=>d.kind==="lyrics"&&src.name.startsWith(d.name));if(p)item.lyricsName=p.name,item.lyricsSlides=p.slides;}
+   order.push(item);selectedId=item.id;markDirty();render();
+   toast("순서 맨 아래에 넣기 · "+item.name);
+ }));
+}
+$("searchInput").addEventListener("input",renderSearch);
+$("searchBtn").addEventListener("click",renderSearch);
+$("searchClear").addEventListener("click",()=>{$("searchInput").value="";renderSearch();$("searchInput").focus();});
+
+/* ---------- 대화상자 공통 ---------- */
+function openDialog(html,cls){
+ $("overlayRoot").innerHTML='<div class="scrim"><div class="dialog'+(cls?" "+cls:"")+'" role="dialog" aria-modal="true">'+html+'</div></div>';
+ document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeDialog));
+ $("overlayRoot").querySelector(".scrim").addEventListener("click",e=>{if(e.target.classList.contains("scrim"))closeDialog();});
+ applyTutHighlight();
+}
+function closeDialog(){$("overlayRoot").innerHTML="";applyTutHighlight();}
+
+/* ---------- 주보로 준비 ---------- */
+const BULLETIN_STEPS=[["song","찬양"],["prayer","기도"],["sermon","주일말씀"],["weekday","주중말씀"],["review","검토·적용"]];
+let bulletin=null;
+function openBulletin(){
+ bulletin={loaded:false,step:"song",applied:false,activeSlot:null,
+  slots:[
+   {id:"s1",label:"찬양 1",value:"주 임재 안에서",choice:"주 임재 안에서",cands:["주 임재 안에서"]},
+   {id:"s2",label:"찬양 2",value:"주님 큰 영광 받으소서",choice:"주님 큰 영광 받으소서",cands:["주님 큰 영광 받으소서"]},
+   {id:"s3",label:"찬양 3",value:"하나님의 사랑이 당신의 삶 가운데",choice:null,cands:["하나님의 사랑이 당신의 삶 가운데"]},
+  ],
+  after:{id:"s4",label:"설교 후 찬양",value:"내가 주인 삼은",choice:"내가 주인 삼은",cands:["내가 주인 삼은"]},
+  offer:{id:"s5",label:"헌금 찬양",value:"사랑합니다. 나의 예수님",choice:"사랑합니다. 나의 예수님",cands:["사랑합니다. 나의 예수님"]},
+ };
+ drawBulletin();
+}
+function slotHTML(s){
+ const meta=s.choice?'<span class="ok">고름: '+esc(s.choice)+'</span>':"후보를 고르세요";
+ let cands="";
+ if(bulletin.activeSlot===s.id){
+   cands='<div class="cands">'+s.cands.map(c=>'<button data-cand="'+s.id+'" data-name="'+esc(c)+'" class="'+(s.choice===c?"picked":"")+'" '+(s.id==="s3"?'data-tut="candLove"':"")+'>'+esc(c)+'<span class="badge lyrics">가사</span><span class="tag">'+(s.choice===c?"고름":"")+'</span></button>').join("")+'</div>';
+ }
+ return '<div class="slot'+(bulletin.activeSlot===s.id?" active":"")+'" data-slot="'+s.id+'" '+(s.id==="s3"?'data-tut="slotLove"':"")+'>'
+  +'<label>'+esc(s.label)+'</label><input value="'+esc(s.value)+'" aria-label="'+esc(s.label)+'">'
+  +'<span class="acts"><button data-skip="'+s.id+'">넘김</button></span>'
+  +'<span class="meta">'+meta+'</span>'+cands+'</div>';
+}
+function bulletinWorkHTML(){
+ if(!bulletin.loaded){
+   return '<div class="work-pane"><p style="line-height:1.7;color:#43536c">위의 ‘내 컴퓨터에서 불러오기’나 ‘드롭박스에서 가져오기’로 HWP 주보를 여세요. 찬양·기도·주일말씀·주중말씀을 미리 채워 두고, 마지막에 적용하면 Studio에 저장 필요 상태로 들어갑니다.</p>'
+    +'<p style="color:var(--muted)">연습 파일 미리 선택 상태 · 파일 고르는 단계만 실제 파일 대신 연습 파일로 진행</p></div>';
+ }
+ const st=bulletin.step;
+ if(st==="song"){
+   return '<div class="work-pane">'
+    +'<div class="svc-tabs" role="tablist"><button aria-selected="true">1부</button><button aria-selected="false">2부</button><button aria-selected="false">청년예배</button></div>'
+    +'<div class="target-row"><label>적용할 재생목록 <select aria-label="1부 재생목록"><option>1부 예배(품성)</option><option>2부 예배(품성)</option><option>청년예배</option></select></label></div>'
+    +'<div class="group"><div class="gh"><strong>예배 전 찬양</strong><small>사도신경 다음 ~ 기도 앞</small></div>'
+    +bulletin.slots.map(slotHTML).join("")
+    +'<button class="add-song" id="addSongBtn">+ 찬양 추가</button></div>'
+    +'<div class="group"><div class="gh"><strong>설교 후 · 헌금 찬양</strong><small>말씀(목사님 ppt가 있으면 그 다음) 바로 뒤</small></div>'
+    +slotHTML(bulletin.after)+slotHTML(bulletin.offer)+'</div></div>';
+ }
+ if(st==="prayer"){
+   return '<div class="work-pane"><div class="group"><div class="gh"><strong>대표기도</strong><small>기도 문서를 직접 고침 · 이름과 직함만</small></div>'
+    +'<div class="slot"><label>1부 기도</label><input value="김은혜 권사" aria-label="1부 기도"><span class="acts"><button>넘김</button></span><span class="meta"><span class="ok">이름 김은혜 · 직함 권사</span></span></div>'
+    +'<div class="slot"><label>2부 기도</label><input value="박성민 장로" aria-label="2부 기도"><span class="acts"><button>넘김</button></span><span class="meta"><span class="ok">이름 박성민 · 직함 장로</span></span></div>'
+    +'</div></div>';
+ }
+ if(st==="sermon"){
+   return '<div class="work-pane"><div class="group"><div class="gh"><strong>주일말씀</strong><small>주일예배말씀 문서 직접 고침</small></div>'
+    +'<div class="slot"><label>시리즈명</label><input value="대림절" aria-label="시리즈명"><span class="acts"><button>넘김</button></span><span class="meta">주보에서 가져옴</span></div>'
+    +'<div class="slot"><label>제목</label><input value="기다림의 은혜" aria-label="제목"><span class="acts"><button>넘김</button></span><span class="meta">주보에서 가져옴</span></div>'
+    +'<div class="slot"><label>설교 본문</label><input value="누가복음 1:26-38" aria-label="설교 본문"><span class="acts"><button>넘김</button></span><span class="meta">개역개정 본문 · 13절</span></div>'
+    +'<div class="slot"><label>대지 질문</label><input value="What?" aria-label="대지 질문"><span class="acts"><button>넘김</button></span><span class="meta">대지 묶음 1</span></div>'
+    +'<div class="slot"><label>대지 문장</label><input value="하나님의 약속은 ____ 안에서 이루어진다" aria-label="대지 문장"><span class="acts"><button>넘김</button></span><span class="meta">빈칸 1개</span></div>'
+    +'<h4 style="margin-top:16px">만들어질 슬라이드</h4><small style="color:var(--muted)">제목·대지 자동 줄바꿈과 빈칸 답이 반영된 미리보기</small>'
+    +'<div class="mini-slides"><div class="mini-slide">기다림의 은혜</div><div class="mini-slide">누가복음 1:26-38</div><div class="mini-slide">What?\n하나님의 약속은 말씀 안에서 이루어진다</div></div>'
+    +'</div></div>';
+ }
+ if(st==="weekday"){
+   return '<div class="work-pane">'
+    +'<div class="group"><div class="gh"><strong>수요예배</strong></div>'
+    +'<div class="slot"><label>제목</label><input value="수요예배말씀" aria-label="수요 제목"><span class="acts"><button>넘김</button></span><span class="meta">주보에서 가져옴</span></div>'
+    +'<div class="slot"><label>설교 본문</label><input value="시편 23:1-6" aria-label="수요 본문"><span class="acts"><button>넘김</button></span><span class="meta">개역개정 본문 · 6절</span></div></div>'
+    +'<div class="group"><div class="gh"><strong>금요예배</strong></div>'
+    +'<div class="slot"><label>제목</label><input value="금요예배말씀" aria-label="금요 제목"><span class="acts"><button>넘김</button></span><span class="meta">주보에서 가져옴</span></div>'
+    +'<div class="slot"><label>설교 본문</label><input value="요한복음 15:1-8" aria-label="금요 본문"><span class="acts"><button>넘김</button></span><span class="meta">개역개정 본문 · 8절</span></div></div>'
+    +'<p style="color:var(--muted)">새벽기도 줄은 다루지 않습니다.</p></div>';
+ }
+ /* review */
+ const waiting=bulletin.slots.filter(s=>!s.choice).length;
+ return '<div class="work-pane"><h4>적용 결과 미리 보기</h4><ul class="review-list">'
+  +'<li><strong>1부 재생목록</strong><span>순서 '+order.length+'개 · 저장 필요</span></li>'
+  +bulletin.slots.concat([bulletin.after,bulletin.offer]).map(s=>s.choice
+     ?'<li><span class="add">+</span><span>'+esc(s.label)+' · '+esc(s.choice)+'</span></li>'
+     :'<li><span class="del">−</span><span>'+esc(s.label)+' · 고르지 않아 넣지 않음</span></li>').join("")
+  +'<li><span class="add">+</span><span>1부기도 문서 · 이름 김은혜 · 직함 권사</span></li>'
+  +'<li><span class="add">+</span><span>주일예배말씀 문서 · 제목 “기다림의 은혜” · 본문 13절 · 대지 1 · 인용구 0절</span></li>'
+  +'</ul>'
+  +(waiting?'<p style="color:var(--red)">찬양 '+waiting+'곡은 고르지 않아 넣지 않음</p>':"")
+  +'<p style="color:#43536c;line-height:1.6">'+(bulletin.applied
+     ?"주보 내용을 Studio에 적용했습니다. 서버에는 아직 저장하지 않았습니다. ‘저장 필요’가 붙은 재생목록을 열어 ‘서버 저장’을 누르세요."
+     :"바뀐 내용을 확인하고 ‘적용’을 누르세요. 적용해도 서버에는 Studio에서 ‘서버 저장’을 누를 때 갑니다.")+'</p></div>';
+}
+function bulletinSourceHTML(){
+ if(!bulletin.loaded)return '<div class="source-pane"><h4>주보 원문</h4><p style="color:var(--muted);line-height:1.6">주보를 열면 이쪽에 주보 표가 보이고, 선택한 부분은 주황색으로 표시됩니다.</p></div>';
+ return '<div class="source-pane"><h4>찬양 원문 · 선택한 부분은 주황색</h4>'
+  +'<table class="src-table" aria-label="찬양 원문 표"><thead><tr><th>1부예배</th><th>2부예배</th><th>3부예배</th></tr></thead><tbody>'
+  +'<tr><td>사도신경</td><td>사도신경</td><td>사도신경</td></tr>'
+  +'<tr><td><span class="hl">주 임재 안에서</span></td><td>영광 임하소서</td><td>거룩하신 성령이여</td></tr>'
+  +'<tr><td><span class="hl">주님 큰 영광 받으소서</span></td><td>내 안에 사는 이</td><td>먼저 그 나라와 의를</td></tr>'
+  +'<tr><td>대표기도 김은혜 권사</td><td>대표기도 박성민 장로</td><td>대표기도</td></tr>'
+  +'<tr><td><span class="hl">하나님의 사랑이 당신의 삶 가운데</span></td><td>야곱의 축복</td><td>이 땅 위에 오신</td></tr>'
+  +'<tr><td>설교 기다림의 은혜<br>누가복음 1:26-38</td><td>설교 기다림의 은혜</td><td>설교 기다림의 은혜</td></tr>'
+  +'<tr><td>헌금찬양 사랑합니다. 나의 예수님</td><td>헌금찬양</td><td>청년예배 헌금 찬양은 고정</td></tr>'
+  +'</tbody></table><p class="src-note">칸을 고르고 왼쪽 주보에서 낱말이나 ¶(줄 전체)를 눌러 채우기</p></div>';
+}
+function drawBulletin(){
+ const idx=BULLETIN_STEPS.findIndex(s=>s[0]===bulletin.step);
+ const nextLabel=!bulletin.loaded?"다음":bulletin.step==="review"?(bulletin.applied?"닫기":"적용"):bulletin.step==="weekday"?"검토하기":"다음";
+ openDialog(
+  '<header><strong>주보로 준비</strong>'
+  +'<button class="icon-btn" aria-label="주보 실행취소" title="실행취소 · Ctrl+Z">↶</button>'
+  +'<button class="icon-btn" aria-label="주보 다시 실행" title="다시 실행 · Ctrl+Shift+Z">↷</button>'
+  +'<button class="x" data-close aria-label="주보로 준비 닫기" title="닫기">×</button></header>'
+  +'<div class="import-start">'
+  +'<span class="file-chip">📄 2026. 12. 20. 주일주보.hwp <small>연습 파일 미리 선택</small></span>'
+  +'<button id="bulletinLocal" data-tut="bulletinLocal">내 컴퓨터에서 불러오기</button>'
+  +'<button id="bulletinDropbox">드롭박스에서 가져오기</button>'
+  +(bulletin.loaded?'<label>주보 날짜 <input value="2026. 12. 20." style="width:130px" aria-label="주보 날짜"></label>':"")
+  +'</div>'
+  +(bulletin.loaded?'<nav class="steps-nav" role="tablist" aria-label="준비 단계">'
+     +BULLETIN_STEPS.map((s,i)=>'<button role="tab" data-step="'+s[0]+'" aria-selected="'+(s[0]===bulletin.step)+'" class="'+(i<idx?"done":"")+'">'+s[1]+'</button>').join("")+'</nav>':"")
+  +'<div class="dialog-main"><div class="bulletin-cols">'+bulletinSourceHTML()+bulletinWorkHTML()+'</div></div>'
+  +'<footer><span class="msg" id="bulletinMsg">'+(bulletin.loaded?"":"주보(HWP) · HANWOORI/06주보/주일주보")+'</span>'
+  +'<button id="bulletinPrev" '+(idx===0?"disabled":"")+'>이전</button>'
+  +'<button class="primary" id="bulletinNext" data-tut="bulletinNext" '+(bulletin.loaded?"":"disabled")+'>'+nextLabel+'</button></footer>');
+ const load=()=>{bulletin.loaded=true;drawBulletin();toast("주보 열기 · 2026. 12. 20. 주일주보.hwp");
+   const slot=document.querySelector('[data-tut="slotLove"]');
+   if(slot)setTimeout(()=>slot.scrollIntoView({block:"center",behavior:"smooth"}),60);};
+ $("bulletinLocal").addEventListener("click",load);
+ $("bulletinDropbox").addEventListener("click",load);
+ document.querySelectorAll("[data-step]").forEach(b=>b.addEventListener("click",()=>{bulletin.step=b.dataset.step;drawBulletin();}));
+ document.querySelectorAll("[data-slot]").forEach(el=>el.addEventListener("click",e=>{
+   if(e.target.closest("[data-cand]")||e.target.closest("[data-skip]"))return;
+   bulletin.activeSlot=el.dataset.slot;drawBulletin();
+ }));
+ document.querySelectorAll("[data-cand]").forEach(b=>b.addEventListener("click",()=>{
+   const all=bulletin.slots.concat([bulletin.after,bulletin.offer]);
+   const s=all.find(x=>x.id===b.dataset.cand);s.choice=b.dataset.name;drawBulletin();
+ }));
+ document.querySelectorAll("[data-skip]").forEach(b=>b.addEventListener("click",e=>{
+   e.stopPropagation();
+   const all=bulletin.slots.concat([bulletin.after,bulletin.offer]);
+   const s=all.find(x=>x.id===b.dataset.skip);s.choice=null;drawBulletin();
+   toast("넘김 · "+s.label);
+ }));
+ const addBtn=$("addSongBtn");
+ if(addBtn)addBtn.addEventListener("click",()=>{
+   bulletin.slots.push({id:"sx"+Date.now(),label:"찬양 "+(bulletin.slots.length+1),value:"",choice:null,cands:["영광 임하소서","이 땅 위에 오신","거룩하신 성령이여"]});
+   drawBulletin();
+ });
+ $("bulletinPrev").addEventListener("click",()=>{if(idx>0){bulletin.step=BULLETIN_STEPS[idx-1][0];drawBulletin();}});
+ $("bulletinNext").addEventListener("click",()=>{
+   if(bulletin.step==="review"){
+     if(bulletin.applied){closeDialog();return;}
+     applyBulletin();return;
+   }
+   bulletin.step=BULLETIN_STEPS[idx+1][0];drawBulletin();
+ });
+}
+function applyBulletin(){
+ snapshot();
+ const prayer=order.find(o=>o.name==="1부기도");
+ if(prayer)prayer.slides=["대표기도","김은혜 권사"];
+ const sermon=order.find(o=>o.name==="주일예배말씀");
+ if(sermon)sermon.slides=["기다림의 은혜","누가복음 1:26-38","What?\n하나님의 약속은 말씀 안에서 이루어진다"];
+ bulletin.applied=true;markDirty();render();drawBulletin();
+}
+
+/* ---------- PPT·PDF 가져오기 ---------- */
+let ppt=null;
+function openPpt(){
+ ppt={loaded:false,purpose:"other",append:true,added:false};
+ drawPpt();
+}
+function drawPpt(){
+ const score=ppt.purpose==="score";
+ openDialog(
+  '<header><strong>PPT·PDF 가져오기</strong><button class="x" data-close aria-label="PPT·PDF 가져오기 닫기" title="닫기">×</button></header>'
+  +'<div class="import-start">'
+  +'<span class="file-chip">📊 하나님의 사랑이 악보.pptx <small>연습 파일 미리 선택</small></span>'
+  +'<button id="pptLocal" data-tut="pptLocal">내 컴퓨터에서 불러오기</button>'
+  +'<button id="pptDropbox">드롭박스에서 가져오기</button></div>'
+  +(ppt.loaded
+    ?'<div class="purpose" role="group" aria-label="자료 용도">'
+      +'<button data-purpose="score" data-tut="purposeScore" aria-pressed="'+score+'">악보</button>'
+      +'<button data-purpose="sermon" aria-pressed="'+(ppt.purpose==="sermon")+'">설교·광고</button>'
+      +'<button data-purpose="other" aria-pressed="'+(ppt.purpose==="other")+'">기타</button></div>'
+     +'<div class="dialog-main">'
+     +'<fieldset><legend>가져오기 설정</legend>'
+     +'<div class="controls"><label>문서 이름 <input id="pptName" value="하나님의 사랑이 당신의 삶 가운데(악보)" style="width:min(360px,70vw)"></label>'
+     +'<label>카테고리 <select id="pptCategory"><option value="">고르세요</option>'
+     +["가사찬양","악보찬양","예배순서","특별순서","옛날자료"].map(c=>'<option '+(score&&c==="악보찬양"?"selected":"")+'>'+c+'</option>').join("")+'</select></label></div>'
+     +(score?'<div class="controls"><label>짝 찬양 <select id="pptPair"><option>하나님의 사랑이 당신의 삶 가운데 (가사찬양)</option><option>짝 없음</option></select></label></div>':"")
+     +'<div class="controls"><span>넣을 곳</span><span class="radios">'
+     +'<label><input type="radio" name="pptTarget" checked>새 문서로 추가</label>'
+     +'<label><input type="radio" name="pptTarget">기존 문서의 슬라이드 교체</label></span></div>'
+     +'<div class="controls"><span>가져오기 방식</span><span class="radios">'
+     +'<label><input type="radio" name="pptConv" '+(!score?"checked":"")+'>전체 슬라이드 이미지</label>'
+     +'<label><input type="radio" name="pptConv">악보와 배경 분리</label>'
+     +'<label><input type="radio" name="pptConv" '+(score?"checked":"")+'>흰 바탕을 투명하게 · 악보 분리</label></span></div>'
+     +(score?'<p class="ppt-help" style="padding:0">흰 바탕을 투명하게 만듭니다. 흰 글자·테두리도 함께 투명해지므로 미리보기로 확인하세요.</p>'
+             +'<div class="controls" style="margin-top:10px"><label><input type="checkbox" role="switch" checked> 2장부터 제목 자르기</label>'
+             +'<label>위에서 <input type="number" value="16.7" min="0" max="40" step="0.1" style="width:76px"> %</label>'
+             +'<label><input type="checkbox" role="switch"> 하단 번호·문구 자르기</label></div>':"")
+     +'</fieldset>'
+     +'<p class="ppt-help" id="pptMsg">'+(score?"4장 준비됨. 썸네일을 누르면 크게 볼 수 있어요.":"자료 용도 고르기 · 악보 PPT는 ‘악보’")+'</p>'
+     +'<div class="thumbs">'+[1,2,3,4].map(n=>'<div class="thumb"><div class="canvas">'+scoreSVG("하나님의 사랑이 당신의 삶 가운데",n)+'</div><div class="cap">'+n+'장 악보 그림'+(score?" · 흰 바탕 제거 · 악보 분리":"")+'</div></div>').join("")+'</div>'
+     +'</div>'
+    :'<div class="dialog-main"><p class="ppt-help">PPT(.ppt·.pptx, 40MB·120장)나 PDF(60MB·120쪽)를 고르세요. 변환은 이 브라우저에서 하며 원본 파일은 서버에 저장하지 않습니다.</p>'
+     +'<p class="ppt-help">연습 파일 미리 선택 상태 · hanwoori/10예배온</p></div>')
+  +'<footer><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="pptAppend" '+(ppt.append?"checked":"")+'> 선택한 재생목록 맨 아래에도 추가</label>'
+  +'<span class="msg"></span>'
+  +'<button id="pptDownload" '+(ppt.loaded?"":"disabled")+' title="준비된 장 그림을 파일로 받습니다(서버에 저장하지 않음)">그림 내려받기</button>'
+  +'<button class="primary" id="pptSave" data-tut="pptSave" '+(ppt.loaded&&score?"":"disabled")+'>문서 추가</button></footer>');
+ const load=()=>{ppt.loaded=true;drawPpt();toast("파일 열기 · 하나님의 사랑이 악보.pptx · 4장");};
+ $("pptLocal").addEventListener("click",load);
+ $("pptDropbox").addEventListener("click",load);
+ document.querySelectorAll("[data-purpose]").forEach(b=>b.addEventListener("click",()=>{ppt.purpose=b.dataset.purpose;drawPpt();}));
+ const dl=$("pptDownload");if(dl)dl.addEventListener("click",()=>toast("그림 내려받기 · 준비된 장 그림 4개"));
+ const ap=$("pptAppend");if(ap)ap.addEventListener("change",()=>ppt.append=ap.checked);
+ const sv=$("pptSave");if(sv)sv.addEventListener("click",addScoreDoc);
+}
+function addScoreDoc(){
+ snapshot();
+ const name=($("pptName")?$("pptName").value.trim():"")||"하나님의 사랑이 당신의 삶 가운데(악보)";
+ const scoreDoc=doc(name,"score",scoreSlides("하나님의 사랑이 당신의 삶 가운데",4),
+   {lyricsName:"하나님의 사랑이 당신의 삶 가운데"});
+ if(!byName(name))LIBRARY.push(scoreDoc);
+ const love=order.find(o=>o.name==="하나님의 사랑이 당신의 삶 가운데"&&o.kind==="lyrics");
+ if(love){love.pairName=name;love.needScore=false;}
+ scoreImported=true;
+ if(ppt.append){const item=doc(name,"score",scoreDoc.slides,{lyricsName:"하나님의 사랑이 당신의 삶 가운데",lyricsSlides:love?love.slides:[]});order.push(item);selectedId=item.id;}
+ else if(love)selectedId=love.id;
+ markDirty();closeDialog();render();
+ toast("문서를 추가했습니다. ‘1부 예배(품성)’ 순서 맨 아래에 넣고 저장했습니다.");
+}
+
+/* ---------- 영광임하소서 목록 ---------- */
+const SONGBOOK=[
+ [1,"D","영광 임하소서","","영광 임하소서","영광 임하소서 솔로몬 때처럼(선하신 주 예수)"],
+ [2,"C","거룩하신 성령이여","","거룩하신 성령이여","거룩하신 성령이여-1"],
+ [3,"C","나는 죽고 주가 살고","","",""],
+ [4,"C","나의 맘 속에 온전히","","나의 맘 속에 온전히","나의 맘속에 온전히"],
+ [5,"C","나의 영혼 연약하여","날 세우시네 · You Raise Me Up","",""],
+ [6,"C","내가 걷는 이 길이","하나님은 실수하지","",""],
+ [7,"C","내가 예수 그 이름에","","",""],
+ [8,"C","내 안에 사는 이","","내 안에 사는 이","내 안에 사는 이(내 안에 살아계신 그리스도)"],
+ [9,"C","너는 담장 너머로 뻗은","야곱의 축복","야곱의 축복","야곱의 축복(너는 담장 너머로 뻗은)"],
+ [10,"C","먼저 그 나라와 의를","","먼저 그 나라와 의를 구하라","먼저 그 나라와 의를 구하라"],
+];
+function openSongbook(){
+ openDialog(
+  '<header><strong>영광임하소서 목록</strong><button class="x" data-close aria-label="닫기">×</button></header>'
+  +'<div class="import-start"><input id="sbQuery" placeholder="번호·검색어·문서 이름" style="flex:1;min-width:200px" aria-label="번호·검색어·문서 이름">'
+  +'<span class="filter-chips"><button aria-pressed="true">전체 300</button><button aria-pressed="false">확인 필요 0</button><button aria-pressed="false">문서 없음 50</button></span></div>'
+  +'<div class="dialog-main"><table class="songbook-table"><thead><tr><th>번호</th><th>검색어</th><th>가사찬양</th><th>악보찬양</th></tr></thead>'
+  +'<tbody id="sbBody"></tbody></table></div>'
+  +'<footer><span class="msg">한우리 · 26. 12. 4. 오후 8:55 저장</span><button data-close>닫기</button></footer>',"songbook");
+ const draw=()=>{
+   const q=$("sbQuery").value.trim();
+   $("sbBody").innerHTML=SONGBOOK.filter(r=>!q||(r[2]+r[3]+r[4]+r[5]).includes(q)).map(r=>
+    '<tr><td><strong>'+r[0]+'</strong><span class="key">'+r[1]+'</span></td>'
+    +'<td><strong>'+esc(r[2])+'</strong>'+(r[3]?'<div class="alias">'+esc(r[3])+'</div>':"")+'</td>'
+    +'<td>'+esc(r[4])+'</td><td>'+esc(r[5])+'</td></tr>').join("");
+ };
+ $("sbQuery").addEventListener("input",draw);draw();
+ document.querySelectorAll(".filter-chips button").forEach(b=>b.addEventListener("click",()=>{
+   document.querySelectorAll(".filter-chips button").forEach(x=>x.setAttribute("aria-pressed","false"));
+   b.setAttribute("aria-pressed","true");
+ }));
+}
+
+/* ---------- 상단 버튼 ---------- */
+$("bulletinOpen").addEventListener("click",openBulletin);
+$("pptOpen").addEventListener("click",openPpt);
+$("lyricsOpen").addEventListener("click",()=>{
+ openDialog('<header><strong>가사찬양 추가</strong><button class="x" data-close aria-label="닫기">×</button></header>'
+  +'<div class="dialog-main" style="padding:18px;display:grid;gap:12px">'
+  +'<label>문서 이름 <input id="lyName" style="width:min(420px,100%)" placeholder="찬양 제목"></label>'
+  +'<label>가사 <textarea id="lyText" rows="6" style="width:100%" placeholder="한 장에 들어갈 가사는 빈 줄로 나누기"></textarea></label></div>'
+  +'<footer><span class="msg">카테고리 가사찬양 · 순서 맨 아래에 추가</span><button data-close>취소</button><button class="primary" id="lyOk">문서 추가</button></footer>');
+ $("lyOk").addEventListener("click",()=>{
+   const name=$("lyName").value.trim();if(!name){toast("문서 이름 입력 필요");return;}
+   snapshot();
+   const slides=[name].concat($("lyText").value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean));
+   const item=doc(name,"lyrics",slides,{needScore:true});
+   LIBRARY.push(doc(name,"lyrics",slides));order.push(item);selectedId=item.id;
+   markDirty();closeDialog();render();toast("문서를 추가했습니다. · "+name);
+ });
+});
+$("newDocBtn").addEventListener("click",()=>{
+ openDialog('<header><strong>문서 추가</strong><button class="x" data-close aria-label="닫기">×</button></header>'
+  +'<div class="dialog-main" style="padding:18px;display:grid;gap:12px">'
+  +'<label>문서 이름 <input id="ndName" style="width:min(420px,100%)"></label>'
+  +'<label>카테고리 <select id="ndCat"><option>예배순서</option><option>가사찬양</option><option>악보찬양</option><option>특별순서</option><option>옛날자료</option></select></label></div>'
+  +'<footer><span class="msg"></span><button data-close>취소</button><button class="primary" id="ndOk">만들기</button></footer>');
+ $("ndOk").addEventListener("click",()=>{
+   const name=$("ndName").value.trim();if(!name){toast("문서 이름 입력 필요");return;}
+   snapshot();const item=doc(name,"doc",[name]);order.push(item);selectedId=item.id;
+   markDirty();closeDialog();render();
+ });
+});
+$("serverSave").addEventListener("click",()=>{
+ if(!dirty)return;
+ const btn=$("serverSave");btn.disabled=true;btn.textContent="저장 중…";
+ setTimeout(()=>{dirty=0;btn.textContent="서버 저장";renderSave();toast("서버 저장 완료 · 1부 예배(품성)");},650);
+});
+function doUndo(){if(!undoStack.length)return;redoStack.push(JSON.stringify({order,selectedId,dirty,scoreImported}));restore(undoStack.pop());}
+function doRedo(){if(!redoStack.length)return;undoStack.push(JSON.stringify({order,selectedId,dirty,scoreImported}));restore(redoStack.pop());}
+$("undoBtn").addEventListener("click",doUndo);
+$("redoBtn").addEventListener("click",doRedo);
+$("refreshBtn").addEventListener("click",()=>{render();toast("새로고침 · 순서 "+order.length+"개");});
+$("trashBtn").addEventListener("click",()=>toast("휴지통 · 데모에서는 비어 있음"));
+$("accountBtn").addEventListener("click",e=>{
+ const m=showMenu(e.currentTarget,
+  '<div class="mh">기록에 남는 이름 · 지은</div><button data-a="rename">이름 바꾸기</button>'
+  +'<hr><div class="mh">작업</div>'
+  +'<button data-a="activity">작업 이력</button><button data-a="draft">브라우저 초안</button>'
+  +'<button data-a="songbook">영광임하소서 목록</button><button data-a="status">서버 현황</button>'
+  +'<hr><div class="mh">관리</div><button data-a="mac">교회 Mac <span class="badge lyrics">관리자</span></button>'
+  +'<button data-a="logout" class="danger">로그아웃</button>');
+ m.addEventListener("click",ev=>{
+   const b=ev.target.closest("[data-a]");if(!b)return;closeMenu();
+   if(b.dataset.a==="songbook")openSongbook();
+   else if(b.dataset.a==="status")toast("서버 현황 · 데모에서는 로컬 연습만");
+   else if(b.dataset.a==="draft")toast("브라우저 초안 · 이 기기 브라우저에만 남아 있음");
+   else if(b.dataset.a==="activity")toast("작업 이력 · 내 것 / 모든 작업자");
+   else if(b.dataset.a==="mac")toast("교회 Mac · 관리자");
+   else if(b.dataset.a==="logout")toast("로그아웃 · 데모에서는 유지");
+   else toast("이름 바꾸기 · 기록에 표시할 이름");
+ });
+});
+$("playlistDots").addEventListener("click",e=>{
+ const m=showMenu(e.currentTarget,
+  '<div class="mh">재생목록</div><button data-a="history">이력</button>'
+  +'<button data-a="latest">서버 최신 순서 보기</button><button data-a="save">순서 서버 저장</button>');
+ m.addEventListener("click",ev=>{
+   const b=ev.target.closest("[data-a]");if(!b)return;closeMenu();
+   if(b.dataset.a==="save"&&dirty)$("serverSave").click();
+   else toast(b.textContent.trim()+" · 순서 "+order.length+"개");
+ });
+});
+$("helpBtn").addEventListener("click",()=>{tut.mode="card";tut.showSteps=true;drawTut();});
+
+/* 성경·미디어 서랍 */
+let drawer=null;
+function drawDrawer(){
+ const p=$("drawerPanel");
+ if(!drawer){p.hidden=true;p.innerHTML="";return;}
+ p.hidden=false;
+ if(drawer==="bible"){
+   p.innerHTML='<strong>성경</strong><input id="bibleQuery" placeholder="요 3 16 4 2" aria-label="성경 구절" style="width:200px">'
+    +'<button class="primary" id="bibleAdd">말씀 추가</button><span style="color:var(--muted)">개역개정 본문 · 기본 말씀 템플릿</span>';
+   $("bibleAdd").addEventListener("click",()=>{
+     const q=$("bibleQuery").value.trim()||"요 3:16";
+     snapshot();const item=doc("말씀 "+q,"doc",["말씀",q]);order.push(item);selectedId=item.id;
+     markDirty();render();toast("말씀 추가 · "+q);
+   });
+ }else{
+   const cols=["#123c2e","#1d2a5e","#3a2a12","#0b0e14","#5e1d2a","#274b63"];
+   p.innerHTML='<strong>미디어</strong>'+cols.map(c=>'<button class="media-tile" data-bg="'+c+'" style="background:'+c+'" aria-label="배경 '+c+'"></button>').join("")
+    +'<span style="color:var(--muted)">누르거나 슬라이드에 끌어 놓으면 배경이 됩니다.</span>';
+   p.querySelectorAll("[data-bg]").forEach(b=>b.addEventListener("click",()=>toast("배경 적용 · 선택한 장")));
+ }
+}
+$("bibleBtn").addEventListener("click",()=>{drawer=drawer==="bible"?null:"bible";drawDrawer();});
+$("mediaBtn").addEventListener("click",()=>{drawer=drawer==="media"?null:"media";drawDrawer();});
+
+/* ---------- 튜토리얼 ---------- */
+const TUT=[
+ {part:"1 · 주보로 준비",title:"주보로 준비 열기",desc:"상단 ‘주보로 준비’ 누르기. 주보 한 장으로 찬양·기도·말씀까지 한 번에 채우는 흐름의 시작.",target:"bulletinOpen"},
+ {part:"1 · 주보로 준비",title:"연습 주보 파일 열기",desc:"연습 파일 ‘2026. 12. 20. 주일주보.hwp’ 미리 선택 상태. 실제 연수에서는 ‘내 컴퓨터에서 불러오기’나 ‘드롭박스에서 가져오기’로 주보 고르기. 지금은 버튼만 누르면 연습 파일 열림.",target:"bulletinLocal"},
+ {part:"1 · 주보로 준비",title:"찬양 칸 확인",desc:"찬양 단계. 1부 탭, 적용할 재생목록 ‘1부 예배(품성)’, 예배 전 찬양 칸에 주보 내용이 미리 채워진 상태. ‘하나님의 사랑이…’ 칸 누르기.",target:"slotLove"},
+ {part:"1 · 주보로 준비",title:"후보 고르기",desc:"칸 아래 후보 목록에서 가사찬양 문서 고르기. ‘고름:’ 표시가 붙으면 연결 완료. 악보가 없는 곡이라 나중에 ‘악보 필요’ 배지가 붙는 곡.",target:"candLove"},
+ {part:"1 · 주보로 준비",title:"기도 단계",desc:"‘다음’ 누르기. 대표기도 이름·직함만 기도 문서에 반영되는 단계.",target:"bulletinNext"},
+ {part:"1 · 주보로 준비",title:"주일말씀 단계",desc:"‘다음’ 누르기. 시리즈명·제목·설교 본문·대지가 주보에서 채워지고, 만들어질 슬라이드 미리보기 확인 가능.",target:"bulletinNext"},
+ {part:"1 · 주보로 준비",title:"주중말씀 단계",desc:"‘다음’ 누르기. 수요예배·금요예배 제목과 본문 확인.",target:"bulletinNext"},
+ {part:"1 · 주보로 준비",title:"검토·적용 단계",desc:"‘검토하기’ 누르기. 적용 전에 바뀌는 항목 목록으로 확인하는 단계.",target:"bulletinNext"},
+ {part:"1 · 주보로 준비",title:"적용",desc:"바뀌는 것 확인 후 ‘적용’ 누르기. 적용해도 서버에는 아직 안 감. Studio에서 ‘서버 저장’을 눌러야 서버 반영.",target:"bulletinNext"},
+ {part:"1 · 주보로 준비",title:"주보 창 닫기",desc:"적용 결과 확인 후 ‘닫기’ 누르기.",target:"bulletinNext"},
+ {part:"1 · 주보로 준비",title:"서버 저장",desc:"순서 수정 표시 확인 후 ‘서버 저장’ 누르기. 데모에서는 이 기기 안에서만 저장된 것처럼 표시.",target:"serverSave"},
+ {part:"2 · 악보 PPT 넣기",title:"PPT·PDF 가져오기 열기",desc:"상단 ‘PPT·PDF 가져오기’ 누르기. 악보 PPT를 흰 배경 악보 슬라이드로 만드는 흐름.",target:"pptOpen"},
+ {part:"2 · 악보 PPT 넣기",title:"연습 악보 파일 열기",desc:"연습 파일 ‘하나님의 사랑이 악보.pptx’ 미리 선택 상태. ‘내 컴퓨터에서 불러오기’ 누르기.",target:"pptLocal"},
+ {part:"2 · 악보 PPT 넣기",title:"자료 용도 · 악보",desc:"용도에서 ‘악보’ 누르기. 카테고리 악보찬양, 흰 바탕을 투명하게·악보 분리, 2장부터 제목 자르기, 짝 찬양 연결이 한 번에 잡힘.",target:"purposeScore"},
+ {part:"2 · 악보 PPT 넣기",title:"문서 추가",desc:"흰 배경 악보 썸네일 확인 후 ‘문서 추가’ 누르기. 순서 맨 아래에 악보 문서가 들어가고, 가사찬양과 짝 연결됨.",target:"pptSave"},
+ {part:"3 · 악보 ↔ 가사 전환",title:"순서 항목 메뉴 열기",desc:"‘하나님의 사랑이…’ 항목 오른쪽 ··· 누르기. 악보 연결 전에는 ‘악보 필요’ 배지, 연결 후에는 메뉴에서 전환 가능.",target:"loveDots"},
+ {part:"3 · 악보 ↔ 가사 전환",title:"악보로 바꾸기",desc:"메뉴에서 ‘악보로 바꾸기’ 누르기. 같은 자리에서 가사 슬라이드가 흰 배경 악보 슬라이드로 교체됨.",target:"toScore"},
+ {part:"3 · 악보 ↔ 가사 전환",title:"메뉴 다시 열기",desc:"악보로 바뀐 항목의 ··· 다시 누르기.",target:"loveDots"},
+ {part:"3 · 악보 ↔ 가사 전환",title:"가사로 바꾸기",desc:"메뉴에서 ‘가사로 바꾸기’ 누르기. 원래 가사 슬라이드로 복귀.",target:"toLyrics"},
+ {part:"3 · 악보 ↔ 가사 전환",title:"서버 저장으로 마무리",desc:"전환 결과 확인 후 ‘서버 저장’ 누르기. 세 가지 흐름 완료. 처음부터 다시 하려면 ‘처음부터’ 또는 ‘초기화’.",target:"serverSave"},
+];
+let tut={mode:"card",step:0,showSteps:false,collapsed:false};
+function tutTargetEl(){
+ const t=TUT[tut.step];if(!t||tut.mode!=="card")return null;
+ return document.querySelector('[data-tut="'+t.target+'"]');
+}
+function applyTutHighlight(){
+ document.querySelectorAll(".tut-target").forEach(e=>e.classList.remove("tut-target"));
+ const card=document.querySelector(".tut-card");
+ if(card){
+   const dialogOpen=!!$("overlayRoot").firstChild;
+   card.style.left=dialogOpen?"14px":"";
+   card.style.right=dialogOpen?"auto":"";
+ }
+ const el=tutTargetEl();
+ if(el){el.classList.add("tut-target");}
+}
+function drawTut(){
+ const root=$("tutRoot");
+ if(tut.mode==="bar"){
+   root.innerHTML='<div class="tut-bar"><button id="tutStart">튜토리얼</button><button id="tutReset2">초기화</button></div>';
+   $("tutStart").addEventListener("click",()=>{tut.mode="card";drawTut();});
+   $("tutReset2").addEventListener("click",resetAll);
+   applyTutHighlight();return;
+ }
+ const t=TUT[tut.step];
+ let stepsHtml="";
+ if(tut.showSteps&&!tut.collapsed){
+   let lastPart="";
+   stepsHtml='<ol class="tut-steps">'+TUT.map((s,i)=>{
+     const head=s.part!==lastPart?'<li class="ph">'+esc(s.part)+'</li>':"";lastPart=s.part;
+     return head+'<li><button data-jump="'+i+'" class="'+(i===tut.step?"cur":"")+'">'+(i+1)+'. '+esc(s.title)+'</button></li>';
+   }).join("")+'</ol>';
+ }
+ root.innerHTML='<div class="tut-card" role="region" aria-label="연수 튜토리얼">'
+  +'<div style="display:flex;align-items:center;gap:8px"><div class="part" style="flex:1">'+esc(t.part)+' · '+(tut.step+1)+' / '+TUT.length+' 단계</div>'
+  +'<button id="tutCollapse" style="padding:4px 10px;min-height:32px">'+(tut.collapsed?"펼치기":"접기")+'</button></div>'
+  +'<h3>'+esc(t.title)+'</h3>'+(tut.collapsed?"":'<p>'+esc(t.desc)+'</p>')
+  +stepsHtml
+  +'<div class="row"><span class="count">'+(tut.step+1)+' / '+TUT.length+' 단계</span>'
+  +'<button id="tutPrev" '+(tut.step===0?"disabled":"")+'>이전 단계</button>'
+  +'<button id="tutNext" class="primary">'+(tut.step===TUT.length-1?"완료":"다음 단계")+'</button></div>'
+  +'<div class="row" style="margin-top:8px">'
+  +'<button id="tutList">'+(tut.showSteps?"단계 목록 닫기":"단계 목록")+'</button>'
+  +'<button id="tutRestart">처음부터</button>'
+  +'<button id="tutReset">초기화</button>'
+  +'<button id="tutFree">자유 연습</button></div></div>';
+ $("tutCollapse").addEventListener("click",()=>{tut.collapsed=!tut.collapsed;drawTut();});
+ $("tutPrev").addEventListener("click",()=>{tut.step=Math.max(0,tut.step-1);drawTut();});
+ $("tutNext").addEventListener("click",()=>{
+   if(tut.step===TUT.length-1){tut.mode="bar";tut.step=0;tut.showSteps=false;drawTut();toast("튜토리얼 완료 · 자유 연습 가능");}
+   else{tut.step++;drawTut();}
+ });
+ $("tutList").addEventListener("click",()=>{tut.showSteps=!tut.showSteps;drawTut();});
+ $("tutRestart").addEventListener("click",()=>{resetAll();tut.step=0;tut.showSteps=false;drawTut();});
+ $("tutReset").addEventListener("click",resetAll);
+ $("tutFree").addEventListener("click",()=>{tut.mode="bar";drawTut();});
+ root.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>{
+   tut.step=Number(b.dataset.jump);tut.showSteps=false;drawTut();
+ }));
+ applyTutHighlight();
+ const el=tutTargetEl();
+ if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function resetAll(){
+ /* 튜토리얼 중 추가된 악보 문서 등이 남지 않도록 문서 목록도 초기 상태로 */
+ LIBRARY.length=0;LIBRARY.push(...JSON.parse(INITIAL_LIBRARY));
+ order=initialOrder();selectedId=order[5].id;dirty=0;clipboard=null;
+ undoStack=[];redoStack=[];scoreImported=false;
+ closeDialog();closeMenu();$("searchInput").value="";renderSearch();render();
+ toast("초기화 · 처음 데이터 상태로 복귀");
+}
+/* 올바른 버튼을 누르면 다음 단계로 */
+document.addEventListener("click",e=>{
+ if(tut.mode!=="card")return;
+ const t=TUT[tut.step];if(!t)return;
+ const hit=e.target.closest("[data-tut]");if(!hit||hit.disabled)return;
+ let matched=-1;
+ if(hit.dataset.tut===t.target)matched=tut.step;
+ else if(TUT[tut.step+1]&&hit.dataset.tut===TUT[tut.step+1].target)matched=tut.step+1;
+ if(matched<0)return;
+ /* 지연시키면 빠른 연속 클릭이 같은 단계로 중복 계산돼 카드가 화면보다 뒤처지므로 클릭 즉시 이동 */
+ if(matched<TUT.length-1){tut.step=Math.max(tut.step,matched+1);drawTut();}
+ else{tut.mode="bar";tut.step=0;tut.showSteps=false;drawTut();toast("튜토리얼 완료 · 자유 연습 가능");}
+ /* 버튼 동작으로 새로 생긴 대상(후보 목록 등)에도 강조·스크롤이 닿도록 한 프레임 뒤 다시 맞춤 */
+ requestAnimationFrame(()=>{
+   applyTutHighlight();
+   const el=tutTargetEl();
+   if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest",behavior:"smooth"});
+ });
+},true);
+
+/* 실제 사이트 배치: 데스크톱은 저장·계정이 상단 바, 태블릿은 저장이 제목 줄·계정은 상단 바 */
+function placeSave(){
+ const wide=matchMedia("(min-width:1101px)").matches;
+ const group=$("saveGroup");
+ if(wide){group.hidden=false;$("saveSlotTop").replaceWith(group);group.id="saveGroup";}
+ else{
+   const top=document.querySelector(".topbar");
+   top.append($("accountBtn"));
+   $("saveSlotDoc").after($("saveState"),$("serverSave"));
+   group.hidden=true;
+ }
+}
+placeSave();
+matchMedia("(min-width:1101px)").addEventListener("change",()=>{
+ /* 자리표시자 복원 후 재배치 */
+ if(!$("saveSlotTop")){const s=document.createElement("span");s.id="saveSlotTop";document.querySelector(".topbar").append(s);}
+ if(!$("saveSlotDoc")){const s=document.createElement("span");s.id="saveSlotDoc";document.querySelector(".docbar").append(s);}
+ const g=$("saveGroup");g.append($("saveState"),$("serverSave"),$("accountBtn"));
+ placeSave();applyTutHighlight();
+});
+document.querySelectorAll("[data-viewtoast]").forEach(b=>b.addEventListener("click",()=>toast(b.dataset.viewtoast+" · 데모에서는 슬라이드 보기만 연습")));
+render();
+drawTut();
+</script>
+</body>
+</html>
