@@ -1755,7 +1755,7 @@ $("accountBtn").addEventListener("click",e=>{
    else if(b.dataset.a==="draft")toast("브라우저 초안 · 이 기기 브라우저에만 남아 있음");
    else if(b.dataset.a==="activity")toast("작업 이력 · 내 것 / 모든 작업자");
    else if(b.dataset.a==="mac")toast("교회 Mac · 관리자");
-   else if(b.dataset.a==="logout"){closeDialog();tut.mode="card";tut.step=0;tut.showSteps=false;showLogin();drawTut();}
+   else if(b.dataset.a==="logout"){closeDialog();startTutFromLogin(false);}
    else toast("이름 바꾸기 · 기록에 표시할 이름");
  });
 });
@@ -1797,7 +1797,7 @@ $("mediaBtn").addEventListener("click",()=>{drawer=drawer==="media"?null:"media"
 
 /* ---------- 튜토리얼 ---------- */
 const TUT=[
- {part:"0 · 로그인",title:"작업자 이름과 공용 비밀번호로 로그인",desc:"작업자 이름(기록에 남는 이름)을 넣고, 연수용 공용 비밀번호 hanwoori를 입력한 뒤 ‘로그인’ 누르기.",target:"loginSubmit"},
+ {part:"0 · 로그인",title:"로그인창 · 작업자 이름과 공용 비밀번호",desc:"처음 화면은 로그인창. ‘작업자 이름’은 누가 작업했는지 기록에 남는 이름이라 본인 이름을 넣고, ‘비밀번호’는 교회 공용 비밀번호(연수용 hanwoori)를 입력한 뒤 ‘로그인’ 누르기. 로그인하면 예배 순서 화면이 열림.",target:"loginSubmit"},
  {part:"1 · 주보로 준비",title:"주보로 준비 열기",desc:"상단 ‘주보로 준비’ 누르기. 주보 한 장으로 찬양·기도·말씀까지 한 번에 채우는 흐름의 시작.",target:"bulletinOpen"},
  {part:"1 · 주보로 준비",title:"드롭박스에서 가져오기",desc:"‘드롭박스에서 가져오기’ 누르기. 실제 서버 목록(HANWOORI/06주보/주일주보)이 열림.",target:"bulletinDropbox"},
  {part:"1 · 주보로 준비",title:"20일 주보 가져오기",desc:"목록 맨 위 ‘한우리교회261220.hwp’(20일 주보)의 ‘가져오기’ 누르기. 바로 아래 ‘한우리교회261213.hwp’(13일 주보)는 자동파싱이 실패하는 사례라, 튜토리얼 뒤 자유 연습에서 열어 보면 도움 됨.",target:"dbxPick20"},
@@ -1841,12 +1841,31 @@ function applyTutHighlight(){
  const el=tutTargetEl();
  if(el){el.classList.add("tut-target");}
 }
+/* 시작 단계는 언제나 로그인창 설명 — 로그인 전에는 다음 단계로 넘어가지 않음 */
+function goTutStep(i,keepList){
+ i=Math.max(0,Math.min(TUT.length-1,i));
+ if(i>0&&!$("loginOverlay").hidden){
+   tut.step=0;if(!keepList)tut.showSteps=false;drawTut();
+   toast("먼저 로그인창에서 로그인하세요");
+   ($("loginName").value.trim()?$("loginPw"):$("loginName")).focus();
+   return;
+ }
+ tut.step=i;if(!keepList)tut.showSteps=false;
+ if(i===0)showLogin();
+ drawTut();
+}
+function startTutFromLogin(reset){
+ if(reset)resetAll();
+ tut.mode="card";tut.step=0;tut.showSteps=false;tut.collapsed=false;
+ showLogin();drawTut();
+ if(reset)toast("처음부터 · 로그인창부터 시작");
+}
 function drawTut(){
  const root=$("tutRoot");
  if(tut.mode==="bar"){
    root.innerHTML='<div class="tut-bar"><button id="tutStart">튜토리얼</button><button id="tutReset2">초기화</button></div>';
-   $("tutStart").addEventListener("click",()=>{tut.mode="card";drawTut();});
-   $("tutReset2").addEventListener("click",resetAll);
+   $("tutStart").addEventListener("click",()=>{if(tut.step===0)startTutFromLogin(false);else{tut.mode="card";drawTut();}});
+   $("tutReset2").addEventListener("click",()=>startTutFromLogin(true));
    applyTutHighlight();return;
  }
  const t=TUT[tut.step];
@@ -1872,17 +1891,17 @@ function drawTut(){
   +'<button id="tutReset">초기화</button>'
   +'<button id="tutFree">자유 연습</button></div></div>';
  $("tutCollapse").addEventListener("click",()=>{tut.collapsed=!tut.collapsed;drawTut();});
- $("tutPrev").addEventListener("click",()=>{tut.step=Math.max(0,tut.step-1);drawTut();});
+ $("tutPrev").addEventListener("click",()=>goTutStep(tut.step-1,tut.showSteps));
  $("tutNext").addEventListener("click",()=>{
    if(tut.step===TUT.length-1){tut.mode="bar";tut.step=0;tut.showSteps=false;drawTut();toast("튜토리얼 완료 · 자유 연습 가능");}
-   else{tut.step++;drawTut();}
+   else goTutStep(tut.step+1,tut.showSteps);
  });
  $("tutList").addEventListener("click",()=>{tut.showSteps=!tut.showSteps;drawTut();});
- $("tutRestart").addEventListener("click",()=>{resetAll();tut.step=0;tut.showSteps=false;drawTut();});
+ $("tutRestart").addEventListener("click",()=>startTutFromLogin(true));
  $("tutReset").addEventListener("click",resetAll);
  $("tutFree").addEventListener("click",()=>{tut.mode="bar";drawTut();});
  root.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>{
-   tut.step=Number(b.dataset.jump);tut.showSteps=false;drawTut();
+   goTutStep(Number(b.dataset.jump));
  }));
  applyTutHighlight();
  const el=tutTargetEl();
